@@ -16,6 +16,7 @@ proxies:
     reality-opts:
       public-key: ${PUBLIC_KEY}
       short-id: ${SHORT_ID}
+      support-x25519mlkem768: true
 
   - name: xhttp+Reality 上下行不分离
     type: vless
@@ -34,6 +35,7 @@ proxies:
     reality-opts:
       public-key: ${PUBLIC_KEY}
       short-id: ${SHORT_ID}
+      support-x25519mlkem768: true
     xhttp-opts:
       path: ${XHTTP_PATH}
       mode: auto${MIHOMO_XPADDING_XHTTP_BLOCK}
@@ -76,6 +78,7 @@ proxies:
         reality-opts:
           public-key: ${PUBLIC_KEY}
           short-id: ${SHORT_ID}
+          support-x25519mlkem768: true
         reuse-settings:
           max-concurrency: "16-32"
           c-max-reuse-times: "0"
@@ -120,6 +123,7 @@ proxies:
     reality-opts:
       public-key: ${PUBLIC_KEY}
       short-id: ${SHORT_ID}
+      support-x25519mlkem768: true
     encryption: ${VLESSENC_ENCRYPTION}
     xhttp-opts:
       host: ${CDN_DOMAIN}
