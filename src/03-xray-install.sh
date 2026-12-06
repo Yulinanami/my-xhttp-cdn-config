@@ -17,7 +17,7 @@ install_xray() {
       installer=$(curl -fL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)
       bash -c "$installer" @ install --no-update-service
     else
-      bash -c "$(curl -L https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ install -u root
+      bash -c "$(curl -L https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ install
     fi
     return
   fi
