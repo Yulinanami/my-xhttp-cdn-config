@@ -17,9 +17,10 @@ build_download_extra() {
   local address="$1"
   local port="$2"
   local alpn="$3"
-  local download
+  local download dl_ech=""
+  [[ "$address" == "$CDN_DOMAIN" ]] && dl_ech="$ECH_PARAM"
 
-  download="\"downloadSettings\":{\"address\":\"$(json_escape "$address")\",\"port\":${port},\"network\":\"xhttp\",\"security\":\"tls\",\"tlsSettings\":{\"serverName\":\"$(json_escape "$CDN_DOMAIN")\",\"allowInsecure\":false,\"alpn\":[\"${alpn}\"],\"fingerprint\":\"chrome\"${ECH_PARAM:+,\"echConfigList\":\"$(json_escape "$(urldecode "$ECH_PARAM")")\"}},\"xhttpSettings\":{\"host\":\"$(json_escape "$CDN_DOMAIN")\",\"path\":\"$(json_escape "$XHTTP_PATH")\",\"mode\":\"auto\"${BASE_EXTRA_JSON:+,\"extra\":${BASE_EXTRA_JSON}}}}"
+  download="\"downloadSettings\":{\"address\":\"$(json_escape "$address")\",\"port\":${port},\"network\":\"xhttp\",\"security\":\"tls\",\"tlsSettings\":{\"serverName\":\"$(json_escape "$CDN_DOMAIN")\",\"allowInsecure\":false,\"alpn\":[\"${alpn}\"],\"fingerprint\":\"chrome\"${dl_ech:+,\"echConfigList\":\"$(json_escape "$(urldecode "$dl_ech")")\"}},\"xhttpSettings\":{\"host\":\"$(json_escape "$CDN_DOMAIN")\",\"path\":\"$(json_escape "$XHTTP_PATH")\",\"mode\":\"auto\"${BASE_EXTRA_JSON:+,\"extra\":${BASE_EXTRA_JSON}}}}"
 
   if [[ -n "$BASE_EXTRA_JSON" ]]; then
     rawurlencode "${BASE_EXTRA_JSON%\}},${download}}"
@@ -34,9 +35,9 @@ sed -i \
   -e "/#$(rawurlencode "$NODE_H3_H2_NAME")\$/d" \
   "$V2RAYN_FILE"
 printf '%s\n%s\n%s\n' \
-  "vless://${UUID2}@${BASE_SERVER_URI}:${XHTTP_H3_PORT}?encryption=${VLESSENC_ENCRYPTION}&security=tls&sni=${CDN_DOMAIN}&fp=chrome&alpn=h3&insecure=0&allowInsecure=0${ECH_PARAM:+&ech=${ECH_PARAM}}&type=xhttp&host=${CDN_DOMAIN}&path=${XHTTP_PATH_ENC}&mode=auto${XHTTP_EXTRA:+&extra=${XHTTP_EXTRA}}#$(rawurlencode "$NODE_XHTTP_H3_NAME")" \
+  "vless://${UUID2}@${BASE_SERVER_URI}:${XHTTP_H3_PORT}?encryption=${VLESSENC_ENCRYPTION}&security=tls&sni=${CDN_DOMAIN}&fp=chrome&alpn=h3&insecure=0&allowInsecure=0&type=xhttp&host=${CDN_DOMAIN}&path=${XHTTP_PATH_ENC}&mode=auto${XHTTP_EXTRA:+&extra=${XHTTP_EXTRA}}#$(rawurlencode "$NODE_XHTTP_H3_NAME")" \
   "vless://${UUID2}@${CDN_DOMAIN}:443?encryption=${VLESSENC_ENCRYPTION}&security=tls&sni=${CDN_DOMAIN}&fp=chrome&alpn=h2&insecure=0&allowInsecure=0${ECH_PARAM:+&ech=${ECH_PARAM}}&type=xhttp&host=${CDN_DOMAIN}&path=${XHTTP_PATH_ENC}&mode=auto&extra=$(build_download_extra "$BASE_SERVER" "$XHTTP_H3_PORT" "h3")#$(rawurlencode "$NODE_H2_H3_NAME")" \
-  "vless://${UUID2}@${BASE_SERVER_URI}:${XHTTP_H3_PORT}?encryption=${VLESSENC_ENCRYPTION}&security=tls&sni=${CDN_DOMAIN}&fp=chrome&alpn=h3&insecure=0&allowInsecure=0${ECH_PARAM:+&ech=${ECH_PARAM}}&type=xhttp&host=${CDN_DOMAIN}&path=${XHTTP_PATH_ENC}&mode=auto&extra=$(build_download_extra "$CDN_DOMAIN" "443" "h2")#$(rawurlencode "$NODE_H3_H2_NAME")" >> "$V2RAYN_FILE"
+  "vless://${UUID2}@${BASE_SERVER_URI}:${XHTTP_H3_PORT}?encryption=${VLESSENC_ENCRYPTION}&security=tls&sni=${CDN_DOMAIN}&fp=chrome&alpn=h3&insecure=0&allowInsecure=0&type=xhttp&host=${CDN_DOMAIN}&path=${XHTTP_PATH_ENC}&mode=auto&extra=$(build_download_extra "$CDN_DOMAIN" "443" "h2")#$(rawurlencode "$NODE_H3_H2_NAME")" >> "$V2RAYN_FILE"
 chown "$(stat -c '%u:%g' "$USER_HOME")" "$V2RAYN_FILE"
 
 write_xhttp_node() {
@@ -65,7 +66,7 @@ write_xhttp_node() {
     client-fingerprint: chrome
 EOF
 
-  if [[ -n "$ECH_PARAM" ]]; then
+  if [[ -n "$ECH_PARAM" && "$server" == "$CDN_DOMAIN" ]]; then
     cat <<'EOF'
     ech-opts:
       enable: true
@@ -112,7 +113,7 @@ EOF
         client-fingerprint: chrome
 EOF
 
-    if [[ -n "$ECH_PARAM" ]]; then
+    if [[ -n "$ECH_PARAM" && "$download_server" == "$CDN_DOMAIN" ]]; then
       cat <<'EOF'
         ech-opts:
           enable: true
