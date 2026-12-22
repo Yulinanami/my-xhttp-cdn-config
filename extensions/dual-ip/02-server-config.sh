@@ -62,7 +62,7 @@ if cert_has_all_domains; then
 else
   info "申请 / 更新包含 IPv4、IPv6 Reality 域名的证书..."
   if ! ISSUE_OUTPUT=$(acme.sh --issue "${ACME_DOMAIN_ARGS[@]}" \
-      --standalone --listen-v6 --keylength ec-256 \
+      --standalone --listen-v6 --keylength ec-384 \
       --pre-hook "${NGINX_STOP_CMD} 2>/dev/null || true" \
       --post-hook "${NGINX_START_CMD} 2>/dev/null || true" 2>&1); then
     grep -Eqi 'Domains not changed|Skipping\. Next renewal time' <<< "$ISSUE_OUTPUT" || {

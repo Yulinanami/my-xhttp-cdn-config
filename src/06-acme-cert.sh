@@ -30,12 +30,12 @@ have_existing_dual_cert() {
 
 issue_dual_cert() {
   if [[ "$IP_CHOICE" == "2" ]]; then
-    acme.sh --issue -d "$REALITY_DOMAIN" -d "$CDN_DOMAIN" --standalone --listen-v6 --keylength ec-256 \
+    acme.sh --issue -d "$REALITY_DOMAIN" -d "$CDN_DOMAIN" --standalone --listen-v6 --keylength ec-384 \
       --pre-hook "${NGINX_STOP_CMD} 2>/dev/null || true" \
       --post-hook "${NGINX_START_CMD} 2>/dev/null || true"
   else
     prefer_ipv4_for_acme
-    acme.sh --issue -d "$REALITY_DOMAIN" -d "$CDN_DOMAIN" --standalone --listen-v4 --request-v4 --keylength ec-256 \
+    acme.sh --issue -d "$REALITY_DOMAIN" -d "$CDN_DOMAIN" --standalone --listen-v4 --request-v4 --keylength ec-384 \
       --pre-hook "${NGINX_STOP_CMD} 2>/dev/null || true" \
       --post-hook "${NGINX_START_CMD} 2>/dev/null || true"
   fi
