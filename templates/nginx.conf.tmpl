@@ -25,6 +25,11 @@ http {
     tcp_nopush            on;
     client_max_body_size  0;
     gzip                  on;
+    gzip_comp_level       5;
+    gzip_min_length       1024;
+    gzip_vary             on;
+    gzip_proxied          any;
+    gzip_types            text/css application/javascript application/json image/svg+xml text/plain text/markdown application/xml font/ttf application/yaml text/yaml;
 
     add_header X-Content-Type-Options nosniff;
 
