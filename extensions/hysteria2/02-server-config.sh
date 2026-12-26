@@ -10,7 +10,7 @@ HYSTERIA_CONF_DIR="/etc/hysteria"
 HYSTERIA_CONF="${HYSTERIA_CONF_DIR}/config.yaml"
 HYSTERIA_SERVICE="hysteria-server"
 
-if [[ ! -x "$HYSTERIA_BIN" ]]; then
+if [[ ! -x "$HYSTERIA_BIN" || "$HY2_UPDATE_ONLY" == true ]]; then
   case "$(uname -m)" in
     x86_64|amd64) HY_ARCH="amd64" ;;
     aarch64|arm64) HY_ARCH="arm64" ;;
@@ -19,12 +19,16 @@ if [[ ! -x "$HYSTERIA_BIN" ]]; then
     *) error "不支持的 CPU 架构: $(uname -m)，无法安装 Hysteria2" ;;
   esac
   info "下载 Hysteria2 (linux-${HY_ARCH})..."
-  curl -fsSL -o "$HYSTERIA_BIN" \
+  curl -fsSL -o "${HYSTERIA_BIN}.tmp" \
     "https://github.com/apernet/hysteria/releases/latest/download/hysteria-linux-${HY_ARCH}" \
-    || error "Hysteria2 下载失败"
-  chmod +x "$HYSTERIA_BIN"
-else
-  info "检测到已安装 Hysteria2，跳过下载"
+    || { rm -f "${HYSTERIA_BIN}.tmp"; error "Hysteria2 下载失败"; }
+  chmod +x "${HYSTERIA_BIN}.tmp"
+  mv -f "${HYSTERIA_BIN}.tmp" "$HYSTERIA_BIN"
+  if [[ "$HY2_UPDATE_ONLY" == true ]]; then
+    service_restart "$HYSTERIA_SERVICE"
+    info "Hysteria2 更新流程结束，已保留现有配置"
+    exit 0
+  fi
 fi
 
 install -d -m 755 "$HYSTERIA_CONF_DIR"
