@@ -99,6 +99,7 @@ bash .github/scripts/build-dual-cdn.sh
 bash .github/scripts/build-dual-ip.sh
 bash .github/scripts/build-quic.sh
 bash .github/scripts/build-hysteria2.sh
+bash .github/scripts/build-reality-sni.sh
 ```
 
 这会在 `dist/` 目录生成：
@@ -109,6 +110,7 @@ bash .github/scripts/build-hysteria2.sh
 - `add-dual-ip.sh`
 - `add-quic.sh`
 - `add-hysteria2.sh`
+- `change-reality-sni.sh`
 
 ---
 

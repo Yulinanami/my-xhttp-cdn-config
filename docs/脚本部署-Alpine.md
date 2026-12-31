@@ -87,3 +87,14 @@ bash ~/add-hysteria2.sh
 
 - 端口：输入 `1-65535`，默认 8443，不能与 XHTTP H3 相同
 - 节点：Hysteria2 直连
+
+### 5. 修改 REALITY SNI
+
+在已部署 Xray 的 VPS 上手动输入新 SNI，或随机抽取 10 个域名测速后选择。修改成功后，脚本会同步更新订阅文件，客户端刷新订阅即可。
+
+```sh
+doas -s
+apk add --no-cache bash curl
+curl -fsSL https://github.com/Yulinanami/my-xhttp-cdn-config/releases/latest/download/change-reality-sni.sh -o ~/change-reality-sni.sh
+bash ~/change-reality-sni.sh
+```
